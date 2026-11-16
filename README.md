@@ -33,7 +33,7 @@
 1. Navigate to the backend folder:
 
    ```bash
-   cd FlowStream-Engine-main/backend
+   cd FlowStream-Engine/backend
    ```
 
 2. Install dependencies:
@@ -65,7 +65,7 @@
 1. In a new terminal, navigate to the frontend folder:
 
    ```bash
-   cd FlowStream-Engine-main/frontend
+   cd FlowStream-Engine/frontend
    ```
 
 2. Install Node.js dependencies:
