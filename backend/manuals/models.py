@@ -4,26 +4,48 @@ class ProcessDefinition(models.Model):
     name=models.CharField(max_length=100)
     description=models.TextField()
 
+    def __str__(self) -> str:
+        return self.name
+
 class ProcessStep(models.Model):
+    class StepType(models.TextChoices):
+        TRIGGER="Trigger", "Gatilho"
+        CONDITION="Condition", "Regra Condicional"
+        HUMAN_TASK="Human_task", "Aprovação Manual"
+        AUTOMATED="Automated", "Ação Automática"
+
     definition=models.ForeignKey(ProcessDefinition,related_name="steps",on_delete=models.CASCADE)
     name=models.CharField(max_length=100)
-    step_type=models.CharField(max_length=20,choices=[
-        ("Trigger", "Gatilho"),
-        ("Condition", "Regra Condicional"),
-        ("Human_task", "Aprovação Manual"),
-        ("Automated", "Ação Automática"),
-    ])
+    step_type=models.CharField(max_length=20,choices=StepType.choices)
     condition_rule=models.JSONField(blank=True,null=True)
 
+    class Meta:
+        ordering=["order","id"]
+
+    def __str__(self) -> str:
+        return f"{self.order}. {self.name} ({self.step_type})"
+
 class ProcessExecution(models.Model):
+    class Status(models.TextChoices):
+        RUNNING="Running", "Em execução"
+        COMPLETED="Completed", "Concluído"
+        FAILED="Failed", "Falhou",
+        PAUSED="Paused", "Pausado"
+
     definition=models.ForeignKey(ProcessDefinition,on_delete=models.CASCADE)
-    status=models.CharField(max_length=20,default="Running")
+    status=models.CharField(max_length=20,default=Status.RUNNING,choices=Status.choices)
     payload=models.JSONField(default=dict)
     current_step=models.ForeignKey(ProcessStep,null=True,blank=True,on_delete=models.SET_NULL)
     started_at=models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"Execution #{self.id} - {self.status}"
 
 class ExecutionLog(models.Model):
     execution=models.ForeignKey(ProcessExecution,related_name="logs",on_delete=models.CASCADE)
     step=models.ForeignKey(ProcessStep,on_delete=models.CASCADE)
     timestamp=models.DateTimeField(auto_now_add=True)
     status_result=models.CharField(max_length=50)
+
+    def __str__(self) -> str:
+        return f"Log #{self.id} ({self.status_result})"

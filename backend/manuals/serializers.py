@@ -6,11 +6,6 @@ class ProcessStepSerializer(serializers.ModelSerializer):
         model=ProcessStep
         fields="__all__"
 
-class ProcessStepSerializer(serializers.ModelSerializer):
-        class Meta:
-            model=ProcessStep
-            fields="__all__"
-
 class ProcessDefinitionSerializer(serializers.ModelSerializer):
       steps = ProcessStepSerializer(many=True, read_only=True)
       class Meta:

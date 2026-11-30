@@ -2,54 +2,76 @@ from .models import ProcessExecution, ExecutionLog, ProcessStep
 
 class ProcessEngine:
     @staticmethod
-    def evaluate_condition(rule: dict,payload: dict) -> bool:
+    def evaluate_condition(rule: dict | None,payload: dict | None) -> bool:
         if not rule:
             return True
 
-        field_value=payload.get(rule.get("field"))
+        data=payload or {}
+        field_name=rule.get("field")
         op=rule.get("op")
         target_value=rule.get("val")
 
-        if op == ">":
-            return field_value > target_value
-        elif op == "==":
+        if not field_name or field_name not in data:
+            return False
+
+        field_value=data.get(field_name)
+        if field_value is None:
+            return False
+
+        if op in (">", "<"):
+            if not isinstance(field_value, (int, float)) or not isinstance(target_value, (int, float)):
+                return False
+
+            if isinstance(field_value, bool) or isinstance(target_value,bool):
+                return False
+            return field_value > target_value if op == ">" else field_value < target_value
+
+        if op == "==":
             return field_value == target_value
-        elif op == "<":
-            return field_value < target_value
         return False
 
     @classmethod
     def advance_execution(cls, execution: ProcessExecution) -> ProcessExecution:
-        current=execution.current_step
-        steps=list(execution.definition.steps.all().order_by('id'))
-
-        next_step=None
-        if not current:
-            next_step=steps[0] if steps else None
-        else:
-            current_index=steps.index(current)
-            if current_index + 1 < len(steps):
-                next_step=steps[current_index + 1]
-        
-        if not next_step:
-            execution.status="Completed"
-            execution.save()
+        steps=list(execution.definition.steps.all().order_by("order", "id"))
+        if not steps:
+            execution.status=ProcessExecution.Status.COMPLETED
+            execution.save(update_fields=["status"])
             return execution
-        
-        if next_step.step_type=="Condition":
+            
+        current=execution.current_step
+        next_step: ProcessStep | None = None
+
+        if current is None:
+            next_step=steps[0]
+        else:
+            step_ids=[s.id for s in steps]
+            if current.id in step_ids:
+                current_index=step_ids.index(current.id)
+                if current_index + 1 < len(steps):
+                    next_step=steps[current_index + 1]
+
+            else:
+                next_step=steps[0]
+
+        if next_step is None:
+            execution.status=ProcessExecution.Status.COMPLETED
+            execution.save(update_fields=["status"])
+            return execution
+
+        if next_step.step_type==ProcessStep.StepType.CONDITION:
             passed=cls.evaluate_condition(next_step.condition_rule,execution.payload)
             status_result="Condition_Passed" if passed else "Condition_Failed"
+            execution.current_step=next_step
+            if not passed:
+                execution.status=ProcessExecution.Status.FAILED
+                execution.save(update_fields=["current_step","status"])
+            else:
+                execution.save(update_fields=["current_step"])
 
         else:
             status_result="Step_Executed"
+            execution.current_step=next_step
+            execution.save(update_fields=["current_step"])
 
-        execution.current_step=next_step
-        execution.save()
-
-        ExecutionLog.objects.create(
-            execution=execution,
-            step=next_step,
-            status_result=status_result
-        )
-
+        ExecutionLog.objects.create(execution=execution,step=next_step,status_result=status_result)
         return execution
