@@ -35,7 +35,7 @@ class ProcessExecution(models.Model):
 
     definition=models.ForeignKey(ProcessDefinition,on_delete=models.CASCADE)
     status=models.CharField(max_length=20,default=Status.RUNNING,choices=Status.choices)
-    payload=models.JSONField(default=dict)
+    payload=models.JSONField(default=dict,null=True,blank=True)
     current_step=models.ForeignKey(ProcessStep,null=True,blank=True,on_delete=models.SET_NULL)
     started_at=models.DateTimeField(auto_now_add=True)
 

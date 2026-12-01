@@ -1,10 +1,24 @@
 from rest_framework import viewsets, status
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
+from rest_framework.reverse import reverse
 
 from .models import ProcessDefinition, ProcessExecution
 from .serializers import ProcessDefinitionSerializer, ProcessExecutionSerializer
 from .services import ProcessEngine
+
+@api_view(["GET"])
+def api_root(request,format=None):
+    return Response(
+        {
+            "service": "FlowStream Engine API",
+            "status": "running",
+            "endpoints": {
+                "definitions": reverse("definition-list",request=request,format=format),
+                "executions": reverse("execution-list",request=request,format=format)
+            },
+        }
+    )
 
 class ProcessDefinitionViewSet(viewsets.ModelViewSet):
     queryset=ProcessDefinition.objects.prefetch_related("steps").all()
