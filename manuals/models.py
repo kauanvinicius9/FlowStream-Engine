@@ -9,10 +9,10 @@ class ProcessDefinition(models.Model):
 
 class ProcessStep(models.Model):
     class StepType(models.TextChoices):
-        TRIGGER="Trigger", "Gatilho"
-        CONDITION="Condition", "Regra Condicional"
-        HUMAN_TASK="Human_task", "Aprovação Manual"
-        AUTOMATED="Automated", "Ação Automática"
+        TRIGGER="Trigger","Gatilho"
+        CONDITION="Condition","Regra Condicional"
+        HUMAN_TASK="Human_task","Aprovação Manual"
+        AUTOMATED="Automated","Ação Automática"
 
     definition=models.ForeignKey(ProcessDefinition,related_name="steps",on_delete=models.CASCADE)
     order=models.PositiveIntegerField()
@@ -28,10 +28,10 @@ class ProcessStep(models.Model):
 
 class ProcessExecution(models.Model):
     class Status(models.TextChoices):
-        RUNNING="Running", "Em execução"
-        COMPLETED="Completed", "Concluído"
-        FAILED="Failed", "Falhou",
-        PAUSED="Paused", "Pausado"
+        RUNNING="Running","Em execução"
+        COMPLETED="Completed","Concluído"
+        FAILED="Failed","Falhou",
+        PAUSED="Paused","Pausado"
 
     definition=models.ForeignKey(ProcessDefinition,on_delete=models.CASCADE)
     status=models.CharField(max_length=20,default=Status.RUNNING,choices=Status.choices)

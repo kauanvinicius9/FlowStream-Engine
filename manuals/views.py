@@ -14,8 +14,16 @@ def api_root(request,format=None):
             "service": "FlowStream Engine API",
             "status": "running",
             "endpoints": {
-                "definitions": reverse("definition-list",request=request,format=format),
-                "executions": reverse("execution-list",request=request,format=format)
+                "definitions": reverse(
+                    "definition-list",
+                    request=request,
+                    format=format
+                ),
+                "executions": reverse(
+                    "execution-list",
+                    request=request,
+                    format=format
+                )
             },
         }
     )

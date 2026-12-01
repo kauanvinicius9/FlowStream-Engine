@@ -19,7 +19,7 @@ class ProcessEngine:
             return False
 
         if op in (">", "<"):
-            if not isinstance(field_value, (int, float)) or not isinstance(target_value, (int, float)):
+            if not isinstance(field_value, (int,float)) or not isinstance(target_value, (int,float)):
                 return False
 
             if isinstance(field_value, bool) or isinstance(target_value,bool):
@@ -33,6 +33,7 @@ class ProcessEngine:
     @classmethod
     def advance_execution(cls, execution: ProcessExecution) -> ProcessExecution:
         steps=list(execution.definition.steps.all().order_by("order", "id"))
+        
         if not steps:
             execution.status=ProcessExecution.Status.COMPLETED
             execution.save(update_fields=["status"])
@@ -43,6 +44,7 @@ class ProcessEngine:
 
         if current is None:
             next_step=steps[0]
+
         else:
             step_ids=[s.id for s in steps]
             if current.id in step_ids:
@@ -62,6 +64,7 @@ class ProcessEngine:
             passed=cls.evaluate_condition(next_step.condition_rule,execution.payload)
             status_result="Condition_Passed" if passed else "Condition_Failed"
             execution.current_step=next_step
+
             if not passed:
                 execution.status=ProcessExecution.Status.FAILED
                 execution.save(update_fields=["current_step","status"])
@@ -73,5 +76,10 @@ class ProcessEngine:
             execution.current_step=next_step
             execution.save(update_fields=["current_step"])
 
-        ExecutionLog.objects.create(execution=execution,step=next_step,status_result=status_result)
+        ExecutionLog.objects.create(
+            execution=execution,
+            step=next_step,
+            status_result=status_result
+        )
+
         return execution
