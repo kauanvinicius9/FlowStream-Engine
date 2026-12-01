@@ -3,6 +3,7 @@ from .models import ProcessExecution, ExecutionLog, ProcessStep
 class ProcessEngine:
     @staticmethod
     def evaluate_condition(rule: dict | None,payload: dict | None) -> bool:
+        # Se não tiver regra, passa direto
         if not rule:
             return True
 
@@ -11,6 +12,7 @@ class ProcessEngine:
         op=rule.get("op")
         target_value=rule.get("val")
 
+        # Se o valor for nulo, não valida
         if not field_name or field_name not in data:
             return False
 
@@ -18,6 +20,7 @@ class ProcessEngine:
         if field_value is None:
             return False
 
+        # Comparação numérica, pra garantir que são números de verdade
         if op in (">", "<"):
             if not isinstance(field_value, (int,float)) or not isinstance(target_value, (int,float)):
                 return False
@@ -32,8 +35,9 @@ class ProcessEngine:
 
     @classmethod
     def advance_execution(cls, execution: ProcessExecution) -> ProcessExecution:
+        # Todos os passos do fluxo na ordem certa
         steps=list(execution.definition.steps.all().order_by("order", "id"))
-        
+
         if not steps:
             execution.status=ProcessExecution.Status.COMPLETED
             execution.save(update_fields=["status"])
@@ -55,6 +59,7 @@ class ProcessEngine:
             else:
                 next_step=steps[0]
 
+        # Termina o processo se não sobrar mais nenhum passo
         if next_step is None:
             execution.status=ProcessExecution.Status.COMPLETED
             execution.save(update_fields=["status"])
@@ -76,6 +81,7 @@ class ProcessEngine:
             execution.current_step=next_step
             execution.save(update_fields=["current_step"])
 
+        # Registro do que aconteceu
         ExecutionLog.objects.create(
             execution=execution,
             step=next_step,

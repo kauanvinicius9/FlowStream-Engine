@@ -7,6 +7,7 @@ from .models import ProcessDefinition, ProcessExecution
 from .serializers import ProcessDefinitionSerializer, ProcessExecutionSerializer
 from .services import ProcessEngine
 
+# Endpoint principal da aplicação
 @api_view(["GET"])
 def api_root(request,format=None):
     return Response(
@@ -40,6 +41,7 @@ class ProcessExecutionViewSet(viewsets.ModelViewSet):
     def advance(self,request,pk=None):
         execution=self.get_object()
 
+        # Se falhar ou completar o status do processo de execução
         if execution.status in (
             ProcessExecution.Status.COMPLETED,
             ProcessExecution.Status.FAILED,
@@ -51,4 +53,7 @@ class ProcessExecutionViewSet(viewsets.ModelViewSet):
         
         updated_execution=ProcessEngine.advance_execution(execution)
         serializer=self.get_serializer(updated_execution)
-        return Response(serializer.data,status=status.HTTP_200_OK)
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )

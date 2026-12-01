@@ -7,6 +7,7 @@ class ProcessDefinition(models.Model):
     def __str__(self) -> str:
         return self.name
 
+# Etapas do processo e seus atributos
 class ProcessStep(models.Model):
     class StepType(models.TextChoices):
         TRIGGER="Trigger","Gatilho"
@@ -26,6 +27,7 @@ class ProcessStep(models.Model):
     def __str__(self) -> str:
         return f"{self.order}. {self.name} ({self.step_type})"
 
+# Execução do processo e seus atributos
 class ProcessExecution(models.Model):
     class Status(models.TextChoices):
         RUNNING="Running","Em execução"
@@ -42,6 +44,7 @@ class ProcessExecution(models.Model):
     def __str__(self) -> str:
         return f"Execution #{self.id} - {self.status}"
 
+# Log de execução e seus atributos
 class ExecutionLog(models.Model):
     execution=models.ForeignKey(ProcessExecution,related_name="logs",on_delete=models.CASCADE)
     step=models.ForeignKey(ProcessStep,on_delete=models.CASCADE)
