@@ -15,6 +15,7 @@ class ProcessStep(models.Model):
         AUTOMATED="Automated", "Ação Automática"
 
     definition=models.ForeignKey(ProcessDefinition,related_name="steps",on_delete=models.CASCADE)
+    order=models.PositiveIntegerField()
     name=models.CharField(max_length=100)
     step_type=models.CharField(max_length=20,choices=StepType.choices)
     condition_rule=models.JSONField(blank=True,null=True)

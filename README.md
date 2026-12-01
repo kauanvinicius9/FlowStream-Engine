@@ -8,8 +8,6 @@
 
 ## Execution Instructions
 
-### Backend Configuration
-
 1. Navigate to the backend folder:
 
  ```bash
@@ -38,24 +36,4 @@ python manage.py seed_db
 
 ```bash
 python manage.py runserver
-```
-
-### Frontend Configuration
-
-1. In a new terminal, navigate to the frontend folder:
-
-```bash
-cd FlowStream-Engine/frontend
-```
-
-2. Install Node.js dependencies:
-
-```bash
-npm install
-```
-
-3. Start the Vite development server:
-
- ```bash
-npm run dev
 ```
