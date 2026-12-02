@@ -10,31 +10,31 @@
 
 1. Navigate to the backend folder:
 
- ```bash
+ ```powershell
 cd FlowStream-Engine/backend
 ```
 
 2. Install dependencies:
 
-```bash
+```powershell
 pip install -r requirements.txt
 ```
 
 3. Apply the migrations to the database:
 
-```bash
+```powershell
 python manage.py migrate
 ```
 
 4. (Optional) Populate the database with initial data:
 
-```bash
+```powershell
 python manage.py seed_db
 ```
 
 5. Start the Django server:
 
-```bash
+```powershell
 python manage.py runserver
 ```
 
