@@ -35,10 +35,12 @@ def api_root(request,format=None):
         }
     )
 
+# Definição de processos
 class ProcessDefinitionViewSet(viewsets.ModelViewSet):
     queryset=ProcessDefinition.objects.prefetch_related("steps").all()
     serializer_class=ProcessDefinitionSerializer
 
+# Execução de processos
 class ProcessExecutionViewSet(viewsets.ModelViewSet):
     queryset=ProcessExecution.objects.prefetch_related("logs","definition__steps").all()
     serializer_class=ProcessExecutionSerializer
