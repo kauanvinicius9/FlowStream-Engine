@@ -10,6 +10,7 @@ DEBUG = True
 ALLOWED_HOSTS = []
 
 INSTALLED_APPS = [
+    "drf_spectacular",
     "corsheaders",
     "rest_framework",
     "django.contrib.admin",
@@ -20,6 +21,10 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "manuals",
 ]
+
+REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",

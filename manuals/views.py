@@ -7,6 +7,12 @@ from .models import ProcessDefinition, ProcessExecution
 from .serializers import ProcessDefinitionSerializer, ProcessExecutionSerializer
 from .services import ProcessEngine
 
+from django.shortcuts import render
+
+# Documentação da API
+def swagger_ui(request):
+    return render(request, "docs/swagger.html", {"schema_url": "api/schema/"})
+
 # Endpoint principal da aplicação
 @api_view(["GET"])
 def api_root(request,format=None):
